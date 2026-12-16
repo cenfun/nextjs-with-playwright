@@ -12,21 +12,24 @@
         "test": "playwright test"
     },
     "license": "MIT",
+    "engines": {
+        "node": "^22.18.0 || >=24"
+    },
     "dependencies": {
-        "next": "^14.2.11",
-        "react": "^18.3.1",
-        "react-dom": "^18.3.1"
+        "next": "^16.5.2",
+        "react": "^19.3.1",
+        "react-dom": "^19.3.1"
     },
     "devDependencies": {
-        "@playwright/test": "^1.47.1",
-        "@types/node": "^22.5.5",
-        "@types/react": "^18.3.6",
-        "cross-env": "^7.0.3",
-        "eslint": "^9.10.0",
-        "eslint-config-plus": "^2.0.2",
-        "monocart-coverage-reports": "^2.10.8",
-        "monocart-reporter": "^2.8.0",
-        "rimraf": "^6.0.1",
-        "typescript": "^5.6.2"
+        "@playwright/test": "^1.66.0",
+        "@types/node": "^26.6.12",
+        "@types/react": "^19.3.4",
+        "cross-env": "^10.1.0",
+        "eslint": "^10.17.0",
+        "eslint-config-plus": "^2.1.0",
+        "monocart-coverage-reports": "^3.3.2",
+        "monocart-reporter": "^2.15.2",
+        "rimraf": "^6.1.5",
+        "typescript": "^7.0.2"
     }
 }

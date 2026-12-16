@@ -1,7 +1,6 @@
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
-import EC from 'eight-colors';
 import { addCoverageReport } from 'monocart-reporter';
 import { CDPClient } from 'monocart-coverage-reports';
 
@@ -13,12 +12,15 @@ const globalTeardown = async (config) => {
         port: 9230
     });
 
-    const dir = await client.writeCoverage();
-    await client.close();
+    let dir;
+    try {
+        dir = await client.writeCoverage();
+    } finally {
+        await client.close();
+    }
 
-    if (!fs.existsSync(dir)) {
-        EC.logRed('not found coverage dir');
-        return;
+    if (!dir || !fs.existsSync(dir)) {
+        throw new Error('Server coverage directory not found');
     }
 
     const files = fs.readdirSync(dir);
@@ -30,7 +32,7 @@ const globalTeardown = async (config) => {
         // filter node internal files
         coverageList = coverageList.filter((entry) => entry.url && entry.url.startsWith('file:'));
 
-        coverageList = coverageList.filter((entry) => entry.url.includes('next/server/app'));
+        coverageList = coverageList.filter((entry) => (/\/\.next\/(?:dev\/)?server\/(?:app|chunks)\//).test(entry.url));
 
         coverageList = coverageList.filter((entry) => !entry.url.includes('manifest.js'));
 
@@ -46,7 +48,7 @@ const globalTeardown = async (config) => {
             if (fs.existsSync(filePath)) {
                 entry.source = fs.readFileSync(filePath).toString('utf8');
             } else {
-                EC.logRed('not found file', filePath);
+                console.warn('Coverage source file not found:', filePath);
             }
         });
 

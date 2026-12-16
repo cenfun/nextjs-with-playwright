@@ -6,3 +6,4 @@ node_modules
 /.next
 /monocart-report
 /next-env.d.ts
+/tsconfig.tsbuildinfo

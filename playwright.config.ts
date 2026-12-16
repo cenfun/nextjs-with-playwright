@@ -1,14 +1,16 @@
 import { defineConfig, devices } from '@playwright/test';
 
-import { CoverageReportOptions } from 'monocart-reporter';
+import type { CoverageReportOptions } from 'monocart-reporter';
 
+// Merge Chromium coverage from e2e/fixtures.js with Node.js coverage from
+// global-teardown.js, using source maps to report both against the original files.
 const coverageReportOptions: CoverageReportOptions = {
     // logging: 'debug',
     name: 'Next.js V8 Coverage Report',
 
     entryFilter: (entry) => {
-        // both client side and server side
-        return entry.url.includes('next/static/chunks') || entry.url.includes('next/server/app');
+        // Accept browser assets and files executed by the Next.js server.
+        return entry.url.includes('/_next/') || /\/\.next\/(?:dev\/)?server\//.test(entry.url);
     },
 
     sourceFilter: (sourcePath) => {
@@ -25,7 +27,9 @@ const coverageReportOptions: CoverageReportOptions = {
         return fileSource;
     },
 
-    reports: ['v8', 'console-details']
+    // Exclude generated bundles and Turbopack's synthetic proxy modules.
+    outputFilter: 'src/app/**/*.{js,jsx,ts,tsx}',
+    reports: ['v8', 'v8-json', 'console-details']
 };
 
 // Use process.env.PORT by default and fallback to port 3000
@@ -53,7 +57,8 @@ export default defineConfig({
         timeout: 120 * 1000,
         stdout: 'pipe',
         stderr: 'pipe',
-        reuseExistingServer: !process.env.CI
+        // Coverage requires the instrumented server started by Playwright.
+        reuseExistingServer: false
     },
 
     globalTeardown: './global-teardown.js',
@@ -68,49 +73,49 @@ export default defineConfig({
     ],
 
     use: {
-    // Use baseURL so to make navigations relative.
-    // More information: https://playwright.dev/docs/api/class-testoptions#test-options-base-url
+        // Use baseURL so to make navigations relative.
+        // More information: https://playwright.dev/docs/api/class-testoptions#test-options-base-url
         baseURL,
 
         // Retry a test if its failing with enabled tracing. This allows you to analyze the DOM, console logs, network traffic etc.
         // More information: https://playwright.dev/docs/trace-viewer
         trace: 'retry-with-trace'
 
-    // All available context options: https://playwright.dev/docs/api/class-browser#browser-new-context
-    // contextOptions: {
-    //   ignoreHTTPSErrors: true,
-    // },
+        // All available context options: https://playwright.dev/docs/api/class-browser#browser-new-context
+        // contextOptions: {
+        //   ignoreHTTPSErrors: true,
+        // },
     },
 
     projects: [
         {
             name: 'Desktop Chrome',
             use: {
-                ... devices['Desktop Chrome']
+                ...devices['Desktop Chrome']
             }
         }
-    // {
-    //   name: 'Desktop Firefox',
-    //   use: {
-    //     ...devices['Desktop Firefox'],
-    //   },
-    // },
-    // {
-    //   name: 'Desktop Safari',
-    //   use: {
-    //     ...devices['Desktop Safari'],
-    //   },
-    // },
-    // Test against mobile viewports.
-    // {
-    //   name: 'Mobile Chrome',
-    //   use: {
-    //     ...devices['Pixel 5'],
-    //   },
-    // },
-    // {
-    //   name: 'Mobile Safari',
-    //   use: devices['iPhone 12'],
-    // },
+        // {
+        //   name: 'Desktop Firefox',
+        //   use: {
+        //     ...devices['Desktop Firefox'],
+        //   },
+        // },
+        // {
+        //   name: 'Desktop Safari',
+        //   use: {
+        //     ...devices['Desktop Safari'],
+        //   },
+        // },
+        // Test against mobile viewports.
+        // {
+        //   name: 'Mobile Chrome',
+        //   use: {
+        //     ...devices['Pixel 5'],
+        //   },
+        // },
+        // {
+        //   name: 'Mobile Safari',
+        //   use: devices['iPhone 12'],
+        // },
     ]
 });
