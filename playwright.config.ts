@@ -47,7 +47,7 @@ export default defineConfig({
     // If a test fails, retry it additional 2 times
     retries: 2,
     // Artifacts folder where screenshots, videos, and traces are stored.
-    outputDir: 'test-results/',
+    outputDir: '.temp/test-results/',
 
     // Run your local dev server before starting the tests:
     // https://playwright.dev/docs/test-advanced#launching-a-development-web-server-during-the-tests
@@ -66,7 +66,7 @@ export default defineConfig({
     reporter: [
         ['list'],
         ['monocart-reporter', {
-
+            outputFile: '.temp/monocart-report/index.html',
             coverage: coverageReportOptions
 
         }]

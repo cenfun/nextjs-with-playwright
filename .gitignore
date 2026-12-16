@@ -1,9 +1,7 @@
 /package-lock.json
-/test-results/
-/.v8-coverage
+/.temp/
 node_modules
 
 /.next
-/monocart-report
 /next-env.d.ts
 /tsconfig.tsbuildinfo
